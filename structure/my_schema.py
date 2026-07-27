@@ -1,14 +1,5 @@
-""" запуск схемы происходит по этой команде, только перед запуском команды
-надо перейти в папку structure командой cd structure
-python my_schema.py
-"""
-import os
-
-# Если Graphviz не найден, раскомментируйте следующую строку и укажите правильный путь
-os.environ["PATH"] += os.pathsep + r'C:\Program Files\Graphviz\bin'
-
-
-
+"""Структурная схема гибридной системы посадки."""
+from pathlib import Path
 
 from diagrams import Diagram, Edge, Cluster
 from diagrams.generic.network import Router
@@ -17,10 +8,13 @@ from diagrams.onprem.client import User
 from diagrams.programming.flowchart import Action
 from diagrams.generic.blank import Blank
 
+OUTPUT = Path(__file__).with_name("hybrid_system")
+
 with Diagram("Гибридная система посадки (структурная)",
-             filename="hybrid_system",
-             show=True,
+             filename=str(OUTPUT),
+             show=False,
              direction="TB"):
+    gnss_space = Blank("Сигналы спутников GNSS")
     # Наземные источники
     rmk = Blank("РМК\n(курсовой маяк)")
     rmg = Blank("РМГ\n(глиссадный маяк)")
@@ -49,12 +43,14 @@ with Diagram("Гибридная система посадки (структур
     # Связи
     rmk >> Edge(label="CSB/SBO") >> bsk
     rmg >> Edge(label="CSB/SBO") >> bsk
-    gnss_ant >> gnss_rx
+    gnss_space >> Edge(label="L1/L2/L5") >> gnss_ant
+    gnss_ant >> Edge(label="GNSS RF") >> bsk
+    bsk >> Edge(label="GNSS RF") >> gnss_rx
     gnss_rx >> Edge(label="данные, статус") >> bku
     bku >> Edge(label="управление") >> bsk
 
-    bsk >> Edge(label="излучение") >> ant_ils
-    bsk >> Edge(label="излучение") >> ant_gnss
+    bsk >> Edge(label="излучение ILS") >> ant_ils
+    gnss_space >> Edge(label="L1/L2/L5") >> ant_gnss
 
     bku >> adu
     adu >> pi
@@ -66,4 +62,4 @@ with Diagram("Гибридная система посадки (структур
     rx_gnss >> onboard_comb
     onboard_comb >> cockpit
 
-print("Схема успешно сохранена как hybrid_system.png и должна открыться автоматически.")
+print(f"Схема сохранена как {OUTPUT.name}.png")

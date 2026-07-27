@@ -1,6 +1,4 @@
-import os
-# Если Graphviz не найден, раскомментируйте и укажите путь к bin
-# os.environ["PATH"] += os.pathsep + r'C:\Program Files\Graphviz\bin'
+from pathlib import Path
 
 from diagrams import Diagram, Edge, Cluster
 from diagrams.generic.blank import Blank
@@ -9,10 +7,13 @@ from diagrams.programming.flowchart import Action
 from diagrams.generic.compute import Rack
 from diagrams.generic.network import Router
 
+OUTPUT = Path(__file__).with_name("functional_system")
+
 with Diagram("Функциональная схема гибридной системы посадки",
-             filename="functional_system",
-             show=True,
+             filename=str(OUTPUT),
+             show=False,
              direction="TB"):
+    gnss_space = Blank("Сигналы спутников GNSS")
 
     # ========== НАЗЕМНАЯ ЧАСТЬ ==========
     with Cluster("Наземное оборудование"):
@@ -28,14 +29,12 @@ with Diagram("Функциональная схема гибридной сис�
             switch = Router("Высокочастотный\nкоммутатор\n(реле / PIN-диоды)")
             amp = Blank("Усилитель\nмощности (ILS)")
             filter_ils = Blank("Фильтр ILS")
-            filter_gnss = Blank("Фильтр GNSS")
+            filter_gnss = Blank("Приёмный тракт GNSS\nBPF + LNA")
             out_ils = Blank("Выход на\nантенну ILS")
-            out_gnss = Blank("Выход на\nантенну GNSS")
 
             # Внутренние связи БСК
             input_dev >> switch
             switch >> amp >> filter_ils >> out_ils
-            switch >> filter_gnss >> out_gnss
 
         # Блок контроля и управления (БКУ)
         with Cluster("БКУ (А6) – блок контроля и управления"):
@@ -45,7 +44,7 @@ with Diagram("Функциональная схема гибридной сис�
             interface = Blank("Интерфейс с\nАДУ/ПИ")
 
             data_in >> comparator >> logic >> interface
-            logic >> Edge(label="команда\nвыбора режима") >> switch  # управление БСК
+            logic >> Edge(label="управление\nтрактом ILS") >> switch
 
         # КДП (АДУ, ПИ)
         with Cluster("КДП – контрольно-диспетчерский пункт"):
@@ -75,11 +74,11 @@ with Diagram("Функциональная схема гибридной сис�
 
         cockpit = User("Кабина экипажа (А14)\nиндикация PFD/NAV")
 
-        # Связи от БСК к бортовым антеннам
+        # Наземный ILS передаёт сигнал бортовому приёмнику.
         out_ils >> Edge(label="излучение\n(ILS)") >> ant_ils
-        out_gnss >> Edge(label="излучение\n(GNSS)") >> ant_gnss
 
         # Бортовые цепи
+        gnss_space >> Edge(label="L1/L2/L5") >> ant_gnss
         ant_ils >> rx_ils
         ant_gnss >> rx_gnss
         rx_ils >> adc
@@ -88,7 +87,8 @@ with Diagram("Функциональная схема гибридной сис�
     # ========== ВНЕШНИЕ СВЯЗИ (дополнительные) ==========
     rmk >> Edge(label="CSB/SBO") >> input_dev
     rmg >> Edge(label="CSB/SBO") >> input_dev
-    gnss_ant >> gnss_rx
+    gnss_space >> Edge(label="L1/L2/L5") >> gnss_ant
+    gnss_ant >> filter_gnss >> gnss_rx
     gnss_rx >> Edge(label="цифровые данные\nкоординаты, статус") >> data_in
 
-print("Функциональная схема сохранена как functional_system.png")
+print(f"Функциональная схема сохранена как {OUTPUT.name}.png")

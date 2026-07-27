@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from diagrams import Diagram, Edge, Cluster
 from diagrams.generic.network import Router
 from diagrams.generic.compute import Rack
@@ -5,10 +7,13 @@ from diagrams.onprem.client import User
 from diagrams.programming.flowchart import Action
 from diagrams.generic.blank import Blank
 
+OUTPUT = Path(__file__).with_name("hybrid_system_option")
+
 with Diagram("Гибридная система посадки (структурная)",
-             filename="hybrid_system",
-             show=True,  # изменил True, чтобы сразу увидеть
+             filename=str(OUTPUT),
+             show=False,
              direction="TB"):
+    gnss_space = Blank("Сигналы спутников GNSS")
     # Источники
     rmk = Blank("РМК\n(курсовой маяк)")
     rmg = Blank("РМГ\n(глиссадный маяк)")
@@ -37,12 +42,14 @@ with Diagram("Гибридная система посадки (структур
     # Связи
     rmk >> Edge(label="CSB/SBO") >> bsk
     rmg >> Edge(label="CSB/SBO") >> bsk
-    gnss_ant >> gnss_rx
+    gnss_space >> Edge(label="L1/L2/L5") >> gnss_ant
+    gnss_ant >> Edge(label="GNSS RF") >> bsk
+    bsk >> Edge(label="GNSS RF") >> gnss_rx
     gnss_rx >> Edge(label="данные, статус") >> bku
     bku >> Edge(label="управление") >> bsk
 
-    bsk >> Edge(label="излучение") >> ant_ils
-    bsk >> Edge(label="излучение") >> ant_gnss
+    bsk >> Edge(label="излучение ILS") >> ant_ils
+    gnss_space >> Edge(label="L1/L2/L5") >> ant_gnss
 
     bku >> adu
     adu >> pi

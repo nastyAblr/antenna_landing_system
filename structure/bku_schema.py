@@ -1,5 +1,9 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+
+OUTPUT = Path(__file__).with_name("bku_structure.png")
 
 fig, ax = plt.subplots(figsize=(12, 8))
 ax.set_xlim(0, 20)
@@ -55,7 +59,7 @@ arrow(6.2, 6.7, 8.0, 7.5, label='отклонение/порог', label_pos='mi
 # Логический контроллер -> интерфейс с АДУ/ПИ
 arrow(10.2, 7.8, 12.0, 7.8, label='статус системы', label_pos='mid')
 # Логический контроллер -> выход на БСК
-arrow(10.2, 7.0, 16.0, 7.5, label='команда выбора\nрежима (ILS/GNSS)', label_pos='mid')
+arrow(10.2, 7.0, 16.0, 7.5, label='разрешение/блокировка\nтракта ILS', label_pos='mid')
 # Интерфейс -> выход на АДУ/ПИ
 arrow(14.0, 7.5, 16.0, 4.5, label='данные для\nдисплея', label_pos='mid')
 
@@ -68,10 +72,10 @@ arrow(2.8, 5.0, 4.0, 6.3, label='принудительный\nвыбор реж
 arrow(2.8, 7.0, 4.0, 7.0, label='информация о\nкоммутации', label_pos='mid')
 
 # === Дополнительные пояснения ===
-ax.text(9, 3.5, 'Алгоритм: если отклонение > 5 м → команда "переключить на ILS"', fontsize=8, ha='center', style='italic')
-ax.text(9, 2.8, 'При исправном GNSS → команда "режим GNSS"', fontsize=8, ha='center', style='italic')
+ax.text(9, 3.5, 'Если расхождение > 5 м → тревога оператору и фиксация статуса', fontsize=8, ha='center', style='italic')
+ax.text(9, 2.8, 'GNSS используется для контроля; БСК не излучает GNSS-сигнал', fontsize=8, ha='center', style='italic')
 
 plt.tight_layout()
-plt.savefig('bku_structure.png', dpi=300)
-plt.show()
-print("Схема БКУ сохранена как bku_structure.png")
+plt.savefig(OUTPUT, dpi=300, bbox_inches="tight")
+plt.close(fig)
+print(f"Схема БКУ сохранена как {OUTPUT.name}")

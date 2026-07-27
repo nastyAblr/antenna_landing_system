@@ -1,5 +1,9 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+
+OUTPUT = Path(__file__).with_name("hybrid_system_matplotlib.png")
 
 fig, ax = plt.subplots(figsize=(14, 10))
 ax.set_xlim(0, 22)
@@ -29,6 +33,7 @@ draw_rect(1, 10.5, 2.2, 1.0, 'РМК\n(курсовой маяк)', fs=8)
 draw_rect(1, 8.8, 2.2, 1.0, 'РМГ\n(глиссадный маяк)', fs=8)
 draw_rect(1, 7.0, 2.2, 1.0, 'GNSS антенна', fs=8)
 draw_rect(1, 5.2, 2.2, 1.0, 'GNSS приёмник', fs=8)
+draw_rect(17, 10.5, 2.5, 1.0, 'Сигналы спутников GNSS', fs=8)
 
 # ----------------------------------------------
 # Центральная колонка (БСК, БКУ)
@@ -59,15 +64,17 @@ draw_rect(1, 1.0, 2.0, 1.0, 'Диспетчер', fs=8)
 # От РМК/РМГ к БСК
 draw_arrow(3.2, 11.0, 6.0, 9.5, label='CSB/SBO')
 draw_arrow(3.2, 9.3, 6.0, 9.5, label='CSB/SBO')
-# От GNSS антенны к приёмнику
-draw_arrow(3.2, 7.5, 3.2, 6.2, label='')
+# Приёмный GNSS-тракт проходит через BPF/LNA в составе БСК
+draw_arrow(3.2, 7.5, 6.0, 9.0, label='GNSS RF')
+draw_arrow(6.0, 9.0, 3.2, 6.2, label='GNSS RF')
 # От GNSS приёмника к БКУ
 draw_arrow(3.2, 5.7, 6.0, 6.5, label='данные, статус')
 # От БКУ к БСК (управление)
 draw_arrow(7.25, 5.8, 7.25, 8.8, label='управление')
-# От БСК к бортовым антеннам
+# Наземный ILS передаёт сигнал на борт; GNSS принимается от спутников.
 draw_arrow(8.5, 9.5, 12.0, 11.0, label='излучение')
-draw_arrow(8.5, 9.0, 12.0, 9.3, label='излучение')
+draw_arrow(17.0, 11.0, 3.2, 7.5, label='L1/L2/L5')
+draw_arrow(17.0, 11.0, 14.2, 9.3, label='L1/L2/L5')
 # От бортовых антенн к приёмникам
 draw_arrow(14.2, 11.0, 14.2, 8.0, label='')
 draw_arrow(14.2, 9.3, 14.2, 6.2, label='')
@@ -102,6 +109,6 @@ ax.add_patch(boardc)
 ax.text(11.8, 11.7, 'Бортовое оборудование', fontsize=8, color='green')
 
 plt.tight_layout()
-plt.savefig('hybrid_system_matplotlib.png', dpi=300, bbox_inches='tight')
-plt.show()
-print("Схема сохранена как hybrid_system_matplotlib.png")
+plt.savefig(OUTPUT, dpi=300, bbox_inches='tight')
+plt.close(fig)
+print(f"Схема сохранена как {OUTPUT.name}")
